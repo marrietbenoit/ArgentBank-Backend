@@ -1,0 +1,448 @@
+swagger: '2.0'
+info:
+  title: Argent Bank API documentation
+  description: >
+    Documentation for the existing user authentication and profile API,
+    including proposed endpoints for bank accounts and transaction management.
+    The account and transaction endpoints are not yet implemented.
+  version: '1.1.0'
+  termsOfService: 'http://swagger.io/terms/'
+host: localhost:3001
+basePath: /api/v1
+schemes:
+  - http
+paths:
+  /user/login:
+    post:
+      tags:
+        - User Module
+      summary: Login
+      description: API for Login
+      parameters:
+        - in: body
+          name: body
+          description: Login Payload
+          required: true
+          schema:
+            $ref: '#/definitions/Login'
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: Login Successfully
+          schema:
+            $ref: '#/definitions/LoginResponse'
+        '400':
+          description: Invalid Fields
+        '500':
+          description: Internal Server Error
+  /user/signup:
+    post:
+      tags:
+        - User Module
+      summary: Signup
+      description: API for Signup
+      parameters:
+        - in: body
+          name: body
+          description: Signup Payload
+          required: true
+          schema:
+            $ref: '#/definitions/User'
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: Signup Successfully
+          schema:
+            $ref: '#/definitions/ApiResponse'
+        '400':
+          description: Invalid Fields
+        '500':
+          description: Internal Server Error
+  /user/profile:
+    get:
+      security:
+        - Bearer: []
+      tags:
+        - User Module
+      summary: User Profile API
+      description: API for fetching a user profile
+      #produces:
+       # - application/json
+      responses:
+        '200':
+          description: User profile retrieved successully
+          schema:
+            $ref: '#/definitions/ApiResponse'
+        '400':
+          description: Invalid Fields
+        '500':
+          description: Internal Server Error
+    put:
+      security:
+        - Bearer: []
+      tags:
+        - User Module
+      summary: User Profile API
+      description: API for updating a user profile
+      parameters:
+        - in: body
+          name: body
+          description: Update user profile attributes
+          required: true
+          schema:
+            $ref: '#/definitions/UserProfile'
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: User profile retrieved successully
+          schema:
+            $ref: '#/definitions/ApiResponse'
+        '400':
+          description: Invalid Fields
+        '500':
+          description: Internal Server Error
+  /accounts:
+    get:
+      security:
+        - Bearer: []
+      tags:
+        - Account Module
+      summary: Retrieve user accounts
+      description: Retrieve all bank accounts belonging to the authenticated user
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: Accounts retrieved successfully
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/Account'
+        '401':
+          description: Unauthorized - Invalid or missing token
+        '500':
+          description: Internal Server Error
+  /accounts/{accountId}/transactions:
+    get:
+      security:
+        - Bearer: []
+      tags:
+        - Transaction Module
+      summary: Retrieve monthly transactions
+      description: >
+        Retrieve all transactions for the current month
+        belonging to the specified account of the authenticated user.
+      parameters:
+        - in: path
+          name: accountId
+          description: Unique account identifier
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: Transactions retrieved successfully
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/Transaction'
+        '400':
+          description: Invalid account identifier
+        '401':
+          description: Unauthorized - Invalid or missing token
+        '403':
+          description: Access to this account is forbidden
+        '404':
+          description: Account not found
+        '500':
+          description: Internal Server Error
+  /accounts/{accountId}/transactions/{transactionId}:
+    get:
+      security:
+        - Bearer: []
+      tags:
+        - Transaction Module
+      summary: Retrieve transaction details
+      description: >
+        Retrieve the details of a specific transaction
+        belonging to an account of the authenticated user.
+      parameters:
+        - in: path
+          name: accountId
+          description: Unique account identifier
+          required: true
+          type: string
+        - in: path
+          name: transactionId
+          description: Unique transaction identifier
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: Transaction retrieved successfully
+          schema:
+            $ref: '#/definitions/Transaction'
+        '400':
+          description: Invalid account or transaction identifier
+        '401':
+          description: Unauthorized - Invalid or missing token
+        '403':
+          description: Access to this account is forbidden
+        '404':
+          description: Account or transaction not found
+        '500':
+          description: Internal Server Error
+    patch:
+      security:
+        - Bearer: []
+      tags:
+        - Transaction Module
+      summary: Update transaction information
+      description: >
+        Add or update the category or note of a specific
+        transaction belonging to the authenticated user.
+        Other transaction properties cannot be modified.
+      parameters:
+        - in: path
+          name: accountId
+          description: Unique account identifier
+          required: true
+          type: string
+        - in: path
+          name: transactionId
+          description: Unique transaction identifier
+          required: true
+          type: string
+        - in: body
+          name: body
+          description: Transaction information to update
+          required: true
+          schema:
+            $ref: '#/definitions/TransactionUpdate'
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: Transaction information updated successfully
+          schema:
+            $ref: '#/definitions/Transaction'
+        '400':
+          description: Invalid identifier or request body
+        '401':
+          description: Unauthorized - Invalid or missing token
+        '403':
+          description: Access to this account is forbidden
+        '404':
+          description: Account or transaction not found
+        '500':
+          description: Internal Server Error
+  /accounts/{accountId}/transactions/{transactionId}/category:
+    delete:
+      security:
+        - Bearer: []
+      tags:
+        - Transaction Module
+      summary: Delete transaction category
+      description: >
+        Remove the category assigned to a specific transaction
+        belonging to the authenticated user.
+        The transaction and its other properties remain unchanged.
+      parameters:
+        - in: path
+          name: accountId
+          description: Unique account identifier
+          required: true
+          type: string
+        - in: path
+          name: transactionId
+          description: Unique transaction identifier
+          required: true
+          type: string
+      responses:
+        '204':
+          description: Transaction category deleted successfully
+        '400':
+          description: Invalid account or transaction identifier
+        '401':
+          description: Unauthorized - Invalid or missing token
+        '403':
+          description: Access to this account is forbidden
+        '404':
+          description: Account or transaction not found
+        '500':
+          description: Internal Server Error
+  /accounts/{accountId}/transactions/{transactionId}/note:
+    delete:
+      security:
+        - Bearer: []
+      tags:
+        - Transaction Module
+      summary: Delete transaction note
+      description: >
+        Remove the note associated with a specific transaction
+        belonging to the authenticated user.
+        The transaction and its other properties remain unchanged.
+      parameters:
+        - in: path
+          name: accountId
+          description: Unique account identifier
+          required: true
+          type: string
+        - in: path
+          name: transactionId
+          description: Unique transaction identifier
+          required: true
+          type: string
+      responses:
+        '204':
+          description: Transaction note deleted successfully
+        '400':
+          description: Invalid account or transaction identifier
+        '401':
+          description: Unauthorized - Invalid or missing token
+        '403':
+          description: Access to this account is forbidden
+        '404':
+          description: Account or transaction not found
+        '500':
+          description: Internal Server Error
+securityDefinitions:
+  Bearer:
+    type: apiKey
+    name: Authorization
+    in: header
+definitions:
+  User:
+    properties:
+      email:
+        type: string
+        description: user email
+      password:
+        type: string
+        description: user password
+      firstName:
+        type: string
+        description: user first name
+      lastName:
+        type: string
+        description: user last name
+      userName:
+        type: string
+        description: user public name
+  Login:
+    properties:
+      email:
+        type: string
+        description: user email
+      password:
+        type: string
+        description: user password
+  ApiResponse:
+    type: object
+    properties:
+      status:
+        type: integer
+      message:
+        type: string
+      body:
+        type: object
+        properties:
+          id:
+            type: string
+          email:
+            type: string
+  LoginResponse:
+    type: object
+    properties:
+      token:
+        type: string
+  UserProfile:
+    type: object
+    properties:
+      userName:
+        type: string
+  Account:
+    type: object
+    properties:
+      id:
+        type: string
+        description: Unique account identifier
+        example: "account123"
+      accountName:
+        type: string
+        description: Name of the bank account
+        example: "Argent Bank Checking"
+      accountNumber:
+        type: string
+        description: Masked account number
+        example: "x3448"
+      availableBalance:
+        type: number
+        format: double
+        description: Available account balance
+        example: 48098.43
+      currency:
+        type: string
+        description: Account currency
+        example: "USD"
+  Transaction:
+    type: object
+    properties:
+      id:
+        type: string
+        description: Unique transaction identifier
+        example: "transaction123"
+      date:
+        type: string
+        format: date
+        description: Transaction date
+        example: "2020-02-27"
+      description:
+        type: string
+        description: Transaction description
+        example: "Golden Sun Bakery"
+      amount:
+        type: number
+        format: double
+        description: Transaction amount
+        example: 8.00
+      balance:
+        type: number
+        format: double
+        description: Account balance after the transaction
+        example: 298.00
+      transactionType:
+        type: string
+        description: Type of transaction
+        example: "Electronic"
+      category:
+        type: string
+        description: Optional category assigned to the transaction
+        example: "Food"
+      note:
+        type: string
+        description: Optional note added by the user
+        example: "Breakfast"
+  TransactionUpdate:
+    type: object
+    minProperties: 1
+    additionalProperties: false
+    properties:
+      category:
+        type: string
+        minLength: 1
+        description: New category assigned to the transaction
+        example: "Food"
+      note:
+        type: string
+        minLength: 1
+        description: New note added by the user
+        example: "Breakfast"
